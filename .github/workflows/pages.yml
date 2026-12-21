@@ -1,0 +1,70 @@
+# Publishes the game to GitHub Pages:
+#   https://sir-cosmo.github.io/bridge-game/       the game from main (what players get)
+#   https://sir-cosmo.github.io/bridge-game/dev/   the game from development (for testing)
+#
+# Needs Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#
+# Pages only accepts deployments from main, so a push to development asks this workflow
+# to run again on main, which then builds and publishes both branches together.
+name: Publish to GitHub Pages
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  rerun-on-main:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "main does not have this workflow yet"
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the game from main
+        run: |
+          npm ci
+          npm run build
+          mv dist _site
+      - name: Build the preview from development
+        run: |
+          if git rev-parse --verify -q origin/development >/dev/null; then
+            git worktree add ../dev origin/development
+            cd ../dev
+            npm ci
+            npm run build
+            mv dist "$GITHUB_WORKSPACE/_site/dev"
+          else
+            echo "No development branch yet: publishing main only."
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

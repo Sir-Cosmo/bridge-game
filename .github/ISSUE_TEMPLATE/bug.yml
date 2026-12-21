@@ -1,0 +1,25 @@
+name: Something is broken
+description: The game does something it shouldn't, or crashes.
+labels: [bug]
+body:
+  - type: input
+    id: level
+    attributes:
+      label: Which level?
+      placeholder: 3, Stepping Stone
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: What you built and pressed. A screenshot of the bridge helps a lot.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows, Safari on iPhone…

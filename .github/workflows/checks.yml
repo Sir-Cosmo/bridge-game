@@ -1,0 +1,40 @@
+# Runs on every push to main or development and on every pull request.
+name: Checks
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: Unit tests (physics, and every level is solvable)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install Chrome for the browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Play the built game in Chrome (desktop and phone)
+        run: npm run test:e2e
+      - name: Keep the browser test report when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+# personal or secret settings; the shared `.env` is committed
+.env.local
+.env.*.local

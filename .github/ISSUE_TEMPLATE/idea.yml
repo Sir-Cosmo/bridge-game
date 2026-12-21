@@ -1,0 +1,14 @@
+name: Idea
+description: A new level, material, vehicle or anything else for the game.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would make the game better
